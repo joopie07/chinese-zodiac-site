@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Je resultaat – Mijn Chinees Sterrenbeeld</title>
+  <style>
+  :root { --bg:#f7f1e8; --fg:#111; --muted:#6b6b6b; --card:#ffffffcc; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+       background:var(--bg); color:var(--fg); line-height:1.6; }
+  .wrap{max-width:860px;margin:40px auto;padding:0 20px;}
+  .hero{background:linear-gradient(180deg, rgba(0,0,0,0.04), rgba(0,0,0,0));
+        border-radius:24px;padding:28px 24px;border:1px solid #e8e0d6;}
+  h1{font-size: clamp(28px, 4vw, 44px); line-height:1.15; margin:0 0 12px;}
+  h2{font-size: clamp(20px, 3vw, 28px); margin:24px 0 8px;}
+  p.lead{font-size:1.1rem; color:#333; margin-top:0}
+  .cta{display:inline-block;background:#111;color:#fff;border-radius:14px;
+       padding:14px 18px;text-decoration:none;font-weight:600;}
+  .muted{color:var(--muted); font-size:0.95rem}
+  .card{background:var(--card); backdrop-filter: blur(6px); border:1px solid #e9dfd5;
+        border-radius:18px;padding:18px;margin:18px 0;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .btn{appearance:none;border:0;background:#111;color:#fff;border-radius:12px;padding:12px 14px;font-weight:600;cursor:pointer}
+  input,select{width:100%;padding:12px;border:1px solid #e1d7cd;border-radius:12px;background:#fff; color:#111}
+  label{font-weight:600;display:block;margin-bottom:6px}
+  .footer{margin:40px 0 0;color:var(--muted);font-size:.9rem}
+  .notice{font-size:.9rem;color:#5a4a3b}
+  ul.inline{padding-left:18px;margin:8px 0}
+
+  .result h2{margin:8px 0 6px}
+  .pill{display:inline-block;border:1px solid #e3d9cf;border-radius:999px;padding:6px 10px;font-size:.9rem;margin-right:8px; background:#fff}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>✅ Betaling ontvangen</h1>
+    <p class="lead">Vul je geboortedatum in voor jouw persoonlijke uitleg.</p>
+    <div id="locked" class="card">Betaling controleren…</div>
+
+    <div id="form" class="card" style="display:none">
+      <div class="grid">
+        <div>
+          <label for="day">Dag</label>
+          <input id="day" type="number" min="1" max="31" placeholder="bv. 08"/>
+        </div>
+        <div>
+          <label for="month">Maand</label>
+          <input id="month" type="number" min="1" max="12" placeholder="bv. 01"/>
+        </div>
+        <div>
+          <label for="year">Jaar</label>
+          <input id="year" type="number" min="1930" max="2100" placeholder="bv. 2007"/>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <button class="btn" id="show">Toon mijn uitleg</button>
+      </div>
+      <p class="muted">Grens: we gebruiken <strong>4 februari</strong> als jaarswitch (Lìchūn). Geboren t/m 3 feb? Dan hoor je bij het voorgaande dierenriemjaar.</p>
+    </div>
+  </div>
+
+  <div id="result" class="card result" style="display:none"></div>
+
+  <p class="footer">© 2025 Mijn Chinees Sterrenbeeld</p>
+</div>
+
+<script>
+async function verify() {
+  const params = new URLSearchParams(window.location.search);
+  const sessionId = params.get('session_id');
+  if (!sessionId) { document.getElementById('locked').textContent = 'Geen sessie gevonden.'; return; }
+  try {
+    const res = await fetch('/api/verify-session?session_id=' + encodeURIComponent(sessionId));
+    const data = await res.json();
+    if (data.paid) {
+      document.getElementById('locked').style.display = 'none';
+      document.getElementById('form').style.display = 'block';
+    } else {
+      document.getElementById('locked').textContent = 'Betaling niet gevonden. Ververs de pagina of neem contact op.';
+    }
+  } catch (e) {
+    document.getElementById('locked').textContent = 'Er ging iets mis bij de controle.';
+  }
+}
+verify();
+
+function zodiacYear(y, m, d) {
+  const afterCutoff = (m > 2) || (m === 2 && d >= 4);
+  return afterCutoff ? y : (y - 1);
+}
+
+const animals = ["Rat","Os (Buffel)","Tijger","Konijn","Draak","Slang","Paard","Geit","Aap","Haan","Hond","Varken"];
+function animalForYear(y) {
+  const idx = ((y - 1900) % 12 + 12) % 12;
+  return animals[idx];
+}
+const elements = ["Hout","Vuur","Aarde","Metaal","Water"];
+function elementForYear(y) {
+  const idx = Math.floor((((y - 1924) % 10) + 10) % 10 / 2);
+  return elements[idx];
+}
+
+const baseAnimal = {"Rat": "Je bent scherpzinnig, wendbaar en strategisch. Je ziet kansen waar anderen alleen ruis zien. Je combineert nieuwsgierigheid met realiteitszin en houdt van slimme, efficiënte oplossingen. Loyaliteit is belangrijk, maar je blijft onafhankelijk in je denken. Je voelt snel aan wat werkt en wat niet, en je hebt het lef om nieuwe paden te verkennen.", "Os (Buffel)": "Je kracht zit in volharding, betrouwbaarheid en rust. Je bouwt gestaag aan resultaten en laat je niet opjagen. Mensen vertrouwen op jouw stabiliteit en heldere oordeel. Je houdt van eerlijke afspraken, duidelijke doelen en degelijkheid. Wanneer het stormt, ben jij de ankerlijn die alles bij elkaar houdt.", "Tijger": "Je bent moedig, spontaan en magnetisch. Je houdt van avontuur en neemt initiatief wanneer anderen twijfelen. Je hebt een sterk rechtvaardigheidsgevoel en beschermt wat je belangrijk vindt. Je energie werkt aanstekelijk en je durft groot te denken. Vrijheid en eerlijk spel zijn voor jou essentieel.", "Konijn": "Je bent empathisch, stijlvol en bedachtzaam. Je voelt subtiele signalen feilloos aan en kiest de elegante weg. Je zoekt harmonie, comfort en schoonheid, en je bent een bruggenbouwer die conflicten verzacht. Je zachtheid is geen zwakte, maar een bewuste keuze voor helderheid en respect.", "Draak": "Je bent visionair, creatief en geboren om te leiden. Je straalt natuurlijke autoriteit uit en denkt groter dan de meeste mensen. Je combineert verbeelding met daadkracht en inspireert anderen om mee te bewegen. Je durft te vernieuwen, zelfs als het spannend is.", "Slang": "Je bent analytisch, intuïtief en discreet. Je ziet patronen onder de oppervlakte en beweegt bedachtzaam. Je strategische rust maakt je betrouwbaar in complexe situaties. Je houdt van diepgang, eenvoud en betekenis boven lawaai en poespas.", "Paard": "Je bent energiek, sociaal en doelgericht. Je houdt van tempo en vooruitgang. Je enthousiasme motiveert anderen en je zet mensen in beweging. Vrijheid, ruimte en avontuur geven je vleugels. Je kiest liever voor een duidelijke route dan eindeloos wikken en wegen.", "Geit": "Je bent creatief, warm en gevoelig voor sfeer. Je zoekt schoonheid, verbinding en oprechte aandacht. Met jouw smaak en zorgzaamheid maak je dingen kloppend. Je hebt oog voor detail en een natuurlijke gave om comfort en rust te brengen.", "Aap": "Je bent vindingrijk, humorvol en ondernemend. Je leert snel, schakelt snel en houdt van slimme shortcuts. Je ziet het spel in de situatie en speelt het graag goed. Verandering prikkelt je — je blijft het liefst in beweging.", "Haan": "Je bent precies, direct en trots op vakmanschap. Je houdt van duidelijkheid, structuur en resultaten die je kunt laten zien. Je hebt een scherp oog voor kwaliteit en de discipline om het waar te maken. Je communicatie is helder en eerlijk.", "Hond": "Je bent loyaal, moedig en recht door zee. Je staat voor eerlijkheid en beschermt wat je belangrijk vindt. Mensen kunnen op je rekenen — jij bent er als het ertoe doet. Je combineert warmte met ruggengraat en je hebt een sterk moreel kompas.", "Varken": "Je bent royaal, gezellig en diep menselijk. Je gelooft in het goede en gunt anderen succes. Je geniet van comfort, samenzijn en kleine luxe. Je kalme vastberadenheid maakt dat je ver komt zonder jezelf te verliezen."};
+
+const elementMod = {"Hout": "Hout versterkt groei, visie en ontwikkeling. Het nodigt je uit om te bouwen, te leren en te verbinden. Je blik staat naar voren, met pragmatische hoop en een gezonde dosis ambitie.", "Vuur": "Vuur voegt passie, energie en charisma toe. Het zet je aan tot actie en zichtbaar leiderschap. Je durft te kiezen en te stralen, ook als het spannend is.", "Aarde": "Aarde brengt stabiliteit, betrouwbaarheid en zorg. Je vertaalt ideeën naar bruikbare resultaten en bewaakt ritme en realisme.", "Metaal": "Metaal scherpt je focus, discipline en grenzen. Je streeft naar kwaliteit, helderheid en eerlijke structuur — minder is vaak beter.", "Water": "Water verdiept intuïtie, empathie en flexibiliteit. Je voelt stromingen aan, beweegt mee waar nodig en vindt rust in eenvoud."};
+
+function sectionLove(animal, element){
+  const a = {
+    "Hond":"Je zoekt eerlijkheid, trouw en warmte; vertrouwen is je basis.",
+    "Draak":"Je hart vraagt om bewondering én diepgang; je wilt vonk en visie.",
+    "Konijn":"Zachtheid en respect zijn je taal; je hecht aan veilige nabijheid."
+  }[animal] || "Je verlangt naar een verbinding die echt voelt en ruimte laat voor groei.";
+  const e = {
+    "Vuur":"Je gaat voor chemie en eerlijk vuur, maar bewaak je tempo.",
+    "Water":"Intimiteit groeit als je open blijft over je gevoel.",
+    "Hout":"Samen leren en bouwen maakt je relatie sterker.",
+    "Metaal":"Heldere afspraken geven rust en respect.",
+    "Aarde":"Zorgzaamheid en ritme brengen stabiliteit."
+  }[element];
+  return `❤️ <strong>Liefde.</strong> ${a} ${e}`;
+}
+
+function sectionCareer(animal, element){
+  const a = {
+    "Haan":"Je blinkt uit in precisie en zichtbare kwaliteit.",
+    "Aap":"Je scoort in dynamiek, innovatie en ondernemerschap.",
+    "Os (Buffel)":"Je bouwt gestaag en betrouwbaar aan stevige resultaten."
+  }[animal] || "Je presteert wanneer doelen helder zijn en je invloed voelt.";
+  const e = {
+    "Metaal":"Structuur en meesterschap zetten je op voorsprong.",
+    "Hout":"Groeirollen, leiderschap en ontwikkeling passen bij je.",
+    "Vuur":"Zichtbaarheid en initiatief leveren kansen op.",
+    "Aarde":"Je maakt plannen concreet en houdt processen gezond.",
+    "Water":"Onderzoek, advies en mensgericht werk geven diepte."
+  }[element];
+  return `💼 <strong>Carrière.</strong> ${a} ${e}`;
+}
+
+function sectionFriends(animal, element){
+  const a = {
+    "Paard":"Je netwerk is breed; je verbindt moeiteloos groepen.",
+    "Geit":"Kleine, hechte kring met veel aandacht en sfeer."
+  }[animal] || "";
+  const e = {
+    "Water":"Luisteren en meebewegen houden banden warm.",
+    "Vuur":"Samen beleven en vieren versterkt jullie klik.",
+    "Hout":"Projecten en plannen smeden verbindt op de lange termijn.",
+    "Aarde":"Betrouwbare routines maken vriendschap voelbaar.",
+    "Metaal":"Duidelijke grenzen houden relaties zuiver."
+  }[element];
+  return `🤝 <strong>Vriendschappen.</strong> Je waardeert oprechtheid en humor. ${a} ${e}`;
+}
+
+function sectionAdvice(animal, element){
+  const a = {
+    "Tijger":"Kies je gevechten; niet alles vraagt om actie.",
+    "Slang":"Vertrouw je tempo; diepgang kost tijd.",
+    "Hond":"Wees mild — jouw normen zijn sterk genoeg."
+  }[animal] || "Kies voor eenvoud; dat vergroot je rust en slagkracht.";
+  const e = {
+    "Vuur":"Blijf vurig, maar doseer.",
+    "Water":"Bescherm je energie en grenzen.",
+    "Hout":"Maak ruimte voor groei én pauze.",
+    "Aarde":"Zeg vaker ‘goed is goed genoeg’.",
+    "Metaal":"Perfectioneer minder, lever vaker."
+  }[element];
+  return `🧘 <strong>Advies.</strong> ${a} ${e}`;
+}
+
+function sectionCycle(animal, element){
+  const e = {
+    "Hout":"Ieder jaar een stap die op de vorige bouwt.",
+    "Vuur":"Sprongen in zichtbaarheid wissel je af met herbronning.",
+    "Aarde":"Ritme en zorg dragen je duurzaam verder.",
+    "Metaal":"Fase van schiften en versimpelen brengt klasse.",
+    "Water":"Periodes van stilte geven je nieuwe richting."
+  }[element];
+  return `🌙 <strong>Levensomloop.</strong> Je groeit in cycli: actie → reflectie → verfijning. ${e}`;
+}
+
+function renderResult(dateY, dateM, dateD) {
+  const zy = zodiacYear(dateY, dateM, dateD);
+  const animal = animalForYear(zy);
+  const element = elementForYear(zy);
+
+  const intro = baseAnimal[animal] + " " + elementMod[element];
+  const sections = [
+    sectionLove(animal, element),
+    sectionCareer(animal, element),
+    sectionFriends(animal, element),
+    sectionAdvice(animal, element),
+    sectionCycle(animal, element)
+  ];
+
+  const elemEmoji = {"Hout":"🌱 Hout","Vuur":"🔥 Vuur","Aarde":"🌍 Aarde","Metaal":"🗡️ Metaal","Water":"💧 Water"}[element];
+
+  const html = `
+    <div class="pill">Dier: <strong>${animal}</strong></div>
+    <div class="pill">Element: <strong>${element}</strong></div>
+    <div class="pill">Zodiac-jaar: <strong>${zy}</strong></div>
+    <h2>${animal} – ${elemEmoji}</h2>
+    <p>${intro}</p>
+    <p>${sections[0]}</p>
+    <p>${sections[1]}</p>
+    <p>${sections[2]}</p>
+    <p>${sections[3]}</p>
+    <p>${sections[4]}</p>
+    <p class="muted">* Grensregel: jaarswitch op 4 februari (Lìchūn). Bij geboortedata eind jan/begin feb kan dit afwijken van sommige calculators die Chinees Nieuwjaar gebruiken.</p>
+  `;
+
+  const box = document.getElementById('result');
+  box.innerHTML = html;
+  box.style.display = 'block';
+}
+
+document.getElementById('show').addEventListener('click', () => {
+  const d = parseInt(document.getElementById('day').value,10);
+  const m = parseInt(document.getElementById('month').value,10);
+  const y = parseInt(document.getElementById('year').value,10);
+  if (!d || !m || !y) { alert('Vul dag, maand en jaar in.'); return; }
+  if (y < 1930) { alert('Werkt vanaf geboortejaar 1930.'); return; }
+  renderResult(y,m,d);
+});
+</script>
+</body>
+</html>

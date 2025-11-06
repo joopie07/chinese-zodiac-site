@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Mijn Chinees Sterrenbeeld – ontdek jouw dier en element</title>
+  <meta name="description" content="Ontdek jouw Chinese sterrenbeeld en element. Betaal €1,95 en ontvang een persoonlijke uitleg (±200 woorden) met Liefde, Carrière, Vriendschappen, Advies en Levensomloop."/>
+  <style>
+  :root { --bg:#f7f1e8; --fg:#111; --muted:#6b6b6b; --card:#ffffffcc; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+       background:var(--bg); color:var(--fg); line-height:1.6; }
+  .wrap{max-width:860px;margin:40px auto;padding:0 20px;}
+  .hero{background:linear-gradient(180deg, rgba(0,0,0,0.04), rgba(0,0,0,0));
+        border-radius:24px;padding:28px 24px;border:1px solid #e8e0d6;}
+  h1{font-size: clamp(28px, 4vw, 44px); line-height:1.15; margin:0 0 12px;}
+  h2{font-size: clamp(20px, 3vw, 28px); margin:24px 0 8px;}
+  p.lead{font-size:1.1rem; color:#333; margin-top:0}
+  .cta{display:inline-block;background:#111;color:#fff;border-radius:14px;
+       padding:14px 18px;text-decoration:none;font-weight:600;}
+  .muted{color:var(--muted); font-size:0.95rem}
+  .card{background:var(--card); backdrop-filter: blur(6px); border:1px solid #e9dfd5;
+        border-radius:18px;padding:18px;margin:18px 0;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .btn{appearance:none;border:0;background:#111;color:#fff;border-radius:12px;padding:12px 14px;font-weight:600;cursor:pointer}
+  input,select{width:100%;padding:12px;border:1px solid #e1d7cd;border-radius:12px;background:#fff; color:#111}
+  label{font-weight:600;display:block;margin-bottom:6px}
+  .footer{margin:40px 0 0;color:var(--muted);font-size:.9rem}
+  .notice{font-size:.9rem;color:#5a4a3b}
+  ul.inline{padding-left:18px;margin:8px 0}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>🧧 Mijn Chinees Sterrenbeeld</h1>
+      <p class="lead">Ontdek jouw <strong>Chinese dierenriem</strong> en <strong>element</strong> met een <strong>persoonlijke uitleg</strong> (±200 woorden) — inclusief <em>Liefde</em>, <em>Carrière</em>, <em>Vriendschappen</em>, <em>Advies</em> en <em>Levensomloop</em>.</p>
+      <div class="grid">
+        <div class="card">
+          <h2>Wat je krijgt</h2>
+          <ul class="inline">
+            <li>Direct toegang na betaling</li>
+            <li>Heldere, moderne interpretatie</li>
+            <li>Werkt voor geboortedata vanaf 1930 t/m de toekomst</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Prijs</h2>
+          <p><strong>€1,95</strong> (incl. btw)</p>
+          <button class="btn" id="buy">Ontdek nu – €1,95</button>
+          <p class="notice">Door te betalen ga je akkoord met <a href="/terms.html" target="_blank">voorwaarden</a> en <a href="/privacy.html" target="_blank">privacy</a>. Levering is direct & digitaal.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Zo werkt het</h2>
+      <ol>
+        <li>Klik op <em>Ontdek nu</em> en rond de betaling veilig af via Stripe.</li>
+        <li>Op de bedankpagina vul je jouw geboortedatum in (dd-mm-jjjj).</li>
+        <li>Je ontvangt meteen jouw uitgebreide, persoonlijke uitleg.</li>
+      </ol>
+      <p class="muted">Let op: we gebruiken de traditionele <em>Lìchūn</em>-grens (4 februari) voor jaarswitch. Bij geboortes rond eind januari/begin februari kan dit afwijken van sommige online calculators.</p>
+    </div>
+
+    <p class="footer">© 2025 Mijn Chinees Sterrenbeeld • <a href="/privacy.html">Privacy</a> • <a href="/terms.html">Voorwaarden</a></p>
+  </div>
+
+  <script>
+  document.getElementById('buy').addEventListener('click', async () => {
+    const res = await fetch('/api/create-checkout-session', { method: 'POST' });
+    const data = await res.json();
+    if (data.url) window.location = data.url; else alert('Er ging iets mis. Probeer later opnieuw.');
+  });
+  </script>
+</body>
+</html>
